@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>أدواتك أونلاين - المتجر</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body { font-family: 'Cairo', sans-serif; background-color: #f8f9fa; color: #212529; margin: 0; padding: 0; }
+        .navbar-brand { font-weight: 700; color: #007bff !important; }
+        .product-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; padding: 20px; }
+        .product-card { background: white; border: 1px solid #e9ecef; border-radius: 8px; overflow: hidden; transition: 0.3s; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        .product-card:hover { transform: translateY(-5px); box-shadow: 0 4px 8px rgba(0,0,0,0.15); }
+        .product-card img { width: 100%; height: 200px; object-fit: cover; }
+        .product-card .card-body { padding: 15px; }
+        .product-card .card-title { font-size: 1.1em; font-weight: 600; margin-bottom: 8px; color: #212529; }
+        .price { font-weight: bold; color: #28a745; font-size: 1.2em; margin: 10px 0; }
+        .rating { color: #ffc107; font-size: 0.9em; margin: 5px 0; }
+        .category-badge { background: #6c757d; color: white; padding: 4px 8px; border-radius: 12px; font-size: 0.8em; display: inline-block; margin-bottom: 10px; }
+        .btn-add-cart { background: #28a745; color: white; border: none; padding: 8px 16px; border-radius: 4px; cursor: pointer; font-size: 0.9em; font-weight: 500; transition: 0.3s; }
+        .btn-add-cart:hover { background: #218838; }
+        .btn-details { background: #007bff; color: white; border: none; padding: 6px 12px; border-radius: 4px; cursor: pointer; font-size: 0.8em; margin-left: 5px; }
+        
+        .categories { background: white; padding: 20px; margin-bottom: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        .categories h4 { margin-bottom: 15px; color: #212529; }
+        .category-btn { background: #f8f9fa; border: 1px solid #dee2e6; color: #495057; padding: 8px 16px; border-radius: 20px; cursor: pointer; margin: 5px; transition: 0.3s; }
+        .category-btn:hover, .category-btn.active { background: #007bff; color: white; border-color: #007bff; }
+        
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1050; }
+        .modal.show { display: flex; justify-content: center; align-items: center; }
+        .modal-content { background: white; padding: 20px; border-radius: 8px; width: 90%; max-width: 500px; max-height: 80vh; overflow-y: auto; }
+        .btn-close { background: none; border: none; font-size: 1.5em; cursor: pointer; float: right; }
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; font-weight: 500; margin-bottom: 5px; }
+        .form-group input, .form-group select, .form-group textarea { width: 100%; padding: 8px; border: 1px solid #ced4da; border-radius: 4px; }
+        .btn-submit { background: #28a745; color: white; border: none; padding: 10px; border-radius: 4px; cursor: pointer; width: 100%; font-weight: 500; }
+        .star-rating { font-size: 1.5em; margin: 10px 0; }
+        .star { cursor: pointer; color: #ddd; transition: 0.2s; }
+        .star.filled { color: #f39c12; }
+        .review-item { background: #f8f9fa; padding: 12px; border-radius: 6px; margin-bottom: 10px; border-right: 3px solid #3498db; }
+        .review-item strong { color: #2c3e50; }
+        .review-item small { color: #7f8c8d; }
+        .order-item { background: #f8f9fa; padding: 12px; border-radius: 6px; margin-bottom: 10px; border-right: 3px solid #27ae60; }
+        .status-badge { display: inline-block; padding: 4px 10px; border-radius: 4px; font-size: 0.85em; font-weight: 600; }
+        .status-pending { background: #f39c12; color: white; }
+        .status-processing { background: #3498db; color: white; }
+        .status-shipped { background: #9b59b6; color: white; }
+        .status-delivered { background: #27ae60; color: white; }
+        .close-btn { float: left; background: #e74c3c; color: white; border: none; padding: 6px 12px; border-radius: 4px; cursor: pointer; font-weight: 600; }
+        .close-btn:hover { background: #c0392b; }
+    </style>
+</head>
+<body>
+
+<nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm">
+    <div class="container-fluid">
+        <a class="navbar-brand" href="index.html">أدواتك أونلاين</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav me-auto">
+                <li class="nav-item">
+                    <a class="nav-link" href="#categories">الفئات</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#" onclick="showOrders()">الطلبات</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#" onclick="showProfile()">الملف الشخصي</a>
+                </li>
+            </ul>
+            <form class="d-flex me-3">
+                <input class="form-control" type="search" placeholder="البحث عن منتج..." id="search-input" aria-label="Search">
+            </form>
+            <div class="d-flex align-items-center">
+                <span class="badge bg-success me-3">مستخدم</span>
+                <div class="position-relative me-3">
+                    <i class="fas fa-shopping-cart fs-4" onclick="showCart()" style="cursor: pointer;"></i>
+                    <span class="badge bg-danger position-absolute top-0 start-100 translate-middle" id="cart-count">0</span>
+                </div>
+                <button class="btn btn-outline-danger" onclick="logout()">تسجيل الخروج</button>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<div class="container">
+    <!-- الفئات -->
+    <div class="categories" id="categories">
+        <h4>الفئات</h4>
+    </div>
+
+    <!-- مودال السلة -->
+    <div id="cartModal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <h3>سلة المشتريات 🛒</h3>
+                <button class="close-btn" onclick="closeCartModal()">✕</button>
+            </div>
+            <div id="cart-items" style="max-height: 300px; overflow-y: auto; margin-bottom: 20px;">
+                <!-- المنتجات ستُضاف هنا -->
+            </div>
+            <div style="text-align: center; font-size: 1.1em; font-weight: bold; margin-bottom: 15px;">
+                المجموع: <span id="cart-total">0</span> ج.م
+            </div>
+            <div class="form-group">
+                <label>كود الخصم (اختياري)</label>
+                <input type="text" id="coupon-code" placeholder="أدخل كود الخصم">
+            </div>
+            <div id="coupon-result"></div>
+            <div style="display: flex; gap: 10px;">
+                <button class="btn-submit" onclick="checkout()">متابعة الدفع</button>
+                <button class="btn-secondary btn-submit" onclick="closeCartModal()">إغلاق</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- مودال الدفع -->
+    <div id="checkoutModal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <h3>إتمام الشراء</h3>
+                <button class="close-btn" onclick="closeCheckoutModal()">✕</button>
+            </div>
+            <div class="form-group">
+                <label>الاسم الكامل</label>
+                <input type="text" id="checkout-name" placeholder="أدخل اسمك">
+            </div>
+            <div class="form-group">
+                <label>البريد الإلكتروني</label>
+                <input type="email" id="checkout-email" placeholder="أدخل بريدك">
+            </div>
+            <div class="form-group">
+                <label>رقم الهاتف</label>
+                <input type="tel" id="checkout-phone" placeholder="أدخل رقم هاتفك">
+            </div>
+            <div class="form-group">
+                <label>عنوان التسليم</label>
+                <input type="text" id="checkout-address" placeholder="أدخل عنوان التسليم">
+            </div>
+            <div class="form-group">
+                <label>المدينة</label>
+                <input type="text" id="checkout-city" placeholder="أدخل المدينة">
+            </div>
+            <div class="form-group">
+                <label>الرمز البريدي</label>
+                <input type="text" id="checkout-zip" placeholder="أدخل الرمز البريدي">
+            </div>
+            <div class="form-group">
+                <label>طريقة التسليم</label>
+                <select id="shipping-method">
+                    <option value="standard">التسليم العادي (3-5 أيام) - 50 ج.م</option>
+                    <option value="express">التسليم السريع (1-2 يوم) - 100 ج.م</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>طريقة الدفع</label>
+                <select id="payment-method">
+                    <option value="cash">الدفع عند الاستلام</option>
+                    <option value="card">بطاقة ائتمان</option>
+                </select>
+            </div>
+            <div style="text-align: center; font-size: 1.1em; font-weight: bold; margin-bottom: 15px;">
+                الإجمالي: <span id="checkout-total">0</span> ج.م
+            </div>
+            <div style="display: flex; gap: 10px;">
+                <button class="btn-submit" onclick="completeOrder()">إتمام الطلب</button>
+                <button class="btn-secondary btn-submit" onclick="closeCheckoutModal()">إرجاع</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- مودال الملف الشخصي -->
+    <div id="profileModal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <h3>الملف الشخصي</h3>
+                <button class="close-btn" onclick="closeProfileModal()">✕</button>
+            </div>
+            <div class="form-group">
+                <label>الاسم الكامل</label>
+                <input type="text" id="profile-name" placeholder="أدخل اسمك">
+            </div>
+            <div class="form-group">
+                <label>البريد الإلكتروني</label>
+                <input type="email" id="profile-email" placeholder="أدخل بريدك">
+            </div>
+            <div class="form-group">
+                <label>رقم الهاتف</label>
+                <input type="tel" id="profile-phone" placeholder="أدخل رقم هاتفك">
+            </div>
+            <div class="form-group">
+                <label>العنوان</label>
+                <input type="text" id="profile-address" placeholder="أدخل عنوانك">
+            </div>
+            <div class="form-group">
+                <label>المدينة</label>
+                <input type="text" id="profile-city" placeholder="أدخل مدينتك">
+            </div>
+            <div class="form-group">
+                <label>الرمز البريدي</label>
+                <input type="text" id="profile-zip" placeholder="أدخل الرمز البريدي">
+            </div>
+            <button class="btn-submit" onclick="saveProfile()">حفظ البيانات</button>
+        </div>
+    </div>
+
+    <!-- مودال تفاصيل المنتج والتقييمات -->
+    <div id="detailsModal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <h3>تفاصيل المنتج</h3>
+                <button class="close-btn" onclick="closeDetailsModal()">✕</button>
+            </div>
+            <img id="details-img" src="" style="width: 100%; height: 250px; object-fit: cover; border-radius: 8px; margin-bottom: 15px;">
+            <h4 id="details-name"></h4>
+            <div class="rating" id="details-rating"></div>
+            <p id="details-description" style="color: #555; line-height: 1.6;"></p>
+            <div class="form-group" style="margin-top: 20px;">
+                <label>أضف تقييماً (1-5 نجوم)</label>
+                <div class="star-rating" id="rating-stars"></div>
+            </div>
+            <div class="form-group">
+                <label>تعليقك</label>
+                <textarea id="review-comment" placeholder="اكتب رأيك في المنتج..." style="resize: vertical; height: 100px;"></textarea>
+            </div>
+            <button class="btn-submit" onclick="submitReview()">إرسال التقييم</button>
+            <h4 style="margin-top: 30px;">التقييمات والآراء</h4>
+            <div id="reviews-list"></div>
+        </div>
+    </div>
+
+    <!-- مودال الطلبات -->
+    <div id="ordersModal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <h3>طلباتي</h3>
+                <button class="close-btn" onclick="closeOrdersModal()">✕</button>
+            </div>
+            <div id="orders-list">
+                <!-- الطلبات ستُضاف هنا -->
+            </div>
+        </div>
+    </div>
+
+    <hr>
+
+    <!-- مكان عرض المنتجات -->
+    <h2>المنتجات المعروضة حالياً:</h2>
+    <div id="products-list" class="product-grid"></div>
+</div>
+
+<script>
+    let allProducts = [];
+    let cart = JSON.parse(localStorage.getItem('cart')) || [];
+    let currentUser = JSON.parse(localStorage.getItem('currentUser')) || { id: 'guest', name: 'Guest' };
+    let selectedRating = 0;
+    let currentProductId = null;
+    let appliedCoupon = { discount: 0, code: null };
+
+    // جلب المنتجات
+    async function fetchProducts() {
+        const res = await fetch('http://localhost:5000/api/products');
+        allProducts = await res.json();
+        renderProducts(allProducts);
+    }
+
+    // جلب الفئات
+    async function fetchCategories() {
+        try {
+            const res = await fetch('http://localhost:5000/api/categories');
+            const categories = await res.json();
+            renderCategories(categories);
+        } catch (err) {
+            console.error('Error fetching categories:', err);
+        }
+    }
+
+    function renderCategories(categories) {
+        const categoriesDiv = document.getElementById('categories');
+        const buttons = categoriesDiv.querySelectorAll('.category-btn');
+        buttons.forEach(btn => btn.remove()); // إزالة الأزرار الموجودة
+
+        // زر "الكل"
+        const allBtn = document.createElement('button');
+        allBtn.className = 'category-btn active';
+        allBtn.onclick = () => filterByCategory('all');
+        allBtn.textContent = 'الكل';
+        categoriesDiv.appendChild(allBtn);
+
+        // إضافة الفئات من قاعدة البيانات
+        const uniqueCategories = [...new Set(categories)]; // إزالة التكرار
+        if (uniqueCategories.length === 0) {
+            // فئات افتراضية إذا لم تكن هناك فئات في قاعدة البيانات
+            uniqueCategories.push('مطبخ', 'تنظيف', 'أجهزة_صغيرة', 'ديكور');
+        }
+        
+        uniqueCategories.forEach(cat => {
+            const btn = document.createElement('button');
+            btn.className = 'category-btn';
+            btn.onclick = () => filterByCategory(cat);
+            btn.textContent = cat;
+            categoriesDiv.appendChild(btn);
+        });
+    }
+
+    function renderProducts(products) {
+        const list = document.getElementById('products-list');
+        list.innerHTML = products.reverse().map(p => {
+            const stars = '★'.repeat(Math.round(p.rating || 0)) + '☆'.repeat(5 - Math.round(p.rating || 0));
+            return `
+                <div class="card product-card">
+                    <img src="${p.imageUrl || 'https://via.placeholder.com/200x200?text=No+Image'}" class="card-img-top" alt="${p.name}">
+                    <div class="card-body">
+                        <span class="category-badge">${p.category}</span>
+                        <h5 class="card-title">${p.name}</h5>
+                        <div class="rating">${stars} (${p.reviewCount || 0} تقييم)</div>
+                        <p class="card-text">${p.description || ''}</p>
+                        <div class="price">${p.price} ج.م</div>
+                        ${p.discount ? `<div style="color: #e74c3c; font-weight: bold;">خصم: ${p.discount}%</div>` : ''}
+                        <div class="mt-3">
+                            <button class="btn btn-success btn-add-cart" data-id="${p._id}" data-name="${p.name.replace(/"/g, '&quot;')}" data-price="${p.price}">إضافة إلى السلة <i class="fas fa-cart-plus"></i></button>
+                            <button class="btn btn-primary btn-details ms-2" onclick="showDetails('${p._id}')">التفاصيل</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }).join('');
+    }
+
+    function filterByCategory(category) {
+        document.querySelectorAll('.category-btn').forEach(btn => {
+            btn.classList.toggle('active', btn.textContent === (category === 'all' ? 'الكل' : category));
+        });
+
+        if (category === 'all') {
+            renderProducts(allProducts);
+            return;
+        }
+
+        const filtered = allProducts.filter(p => p.category.toLowerCase() === category.toLowerCase());
+        renderProducts(filtered);
+    }
+
+    // عرض تفاصيل المنتج
+    async function showDetails(productId) {
+        currentProductId = productId;
+        const product = allProducts.find(p => p._id === productId);
+        if (!product) return;
+
+        document.getElementById('details-img').src = product.imageUrl || 'https://via.placeholder.com/400x250?text=No+Image';
+        document.getElementById('details-name').textContent = product.name;
+        document.getElementById('details-description').textContent = product.description || 'لا توجد وصف للمنتج';
+        const stars = '★'.repeat(Math.round(product.rating || 0)) + '☆'.repeat(5 - Math.round(product.rating || 0));
+        document.getElementById('details-rating').textContent = `${stars} (${product.reviewCount || 0} تقييم)`;
+
+        // عرض نجوم التقييم
+        let starsHTML = '';
+        for (let i = 1; i <= 5; i++) {
+            starsHTML += `<span class="star" onclick="selectRating(${i})">★</span>`;
+        }
+        document.getElementById('rating-stars').innerHTML = starsHTML;
+        selectedRating = 0;
+
+        // جلب التقييمات
+        const res = await fetch(`http://localhost:5000/api/reviews/${productId}`);
+        const reviews = await res.json();
+        const reviewsList = document.getElementById('reviews-list');
+        reviewsList.innerHTML = reviews.length ? reviews.map(r => `
+            <div class="review-item">
+                <strong>${r.userName}</strong> - <small>${new Date(r.createdAt).toLocaleDateString('ar-EG')}</small><br>
+                <span style="color: #f39c12;">${'★'.repeat(r.rating)}${'☆'.repeat(5-r.rating)}</span>
+                <p style="margin: 8px 0 0 0; color: #2c3e50;">${r.comment}</p>
+            </div>
+        `).join('') : '<p style="color: #95a5a6;">لا توجد تقييمات حتى الآن</p>';
+
+        document.getElementById('detailsModal').style.display = 'flex';
+    }
+
+    function selectRating(rating) {
+        selectedRating = rating;
+        const stars = document.querySelectorAll('#rating-stars .star');
+        stars.forEach((star, index) => {
+            star.classList.toggle('filled', index < rating);
+        });
+    }
+
+    async function submitReview() {
+        if (!selectedRating) {
+            alert('اختر تقييماً (عدد النجوم)');
+            return;
+        }
+        const comment = document.getElementById('review-comment').value;
+        if (!comment) {
+            alert('أكتب رأيك في المنتج');
+            return;
+        }
+
+        try {
+            const res = await fetch('http://localhost:5000/api/reviews', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    productId: currentProductId,
+                    userId: currentUser.id,
+                    userName: currentUser.name || 'زائر',
+                    rating: selectedRating,
+                    comment: comment,
+                    approved: false
+                })
+            });
+            const data = await res.json();
+            alert('تم إرسال التقييم بنجاح! سيتم مراجعته من قبل الإدارة');
+            document.getElementById('review-comment').value = '';
+            showDetails(currentProductId);
+        } catch (err) {
+            alert('خطأ: ' + err.message);
+        }
+    }
+
+    // إضافة إلى السلة
+    document.addEventListener('click', function(e) {
+        if (e.target.classList.contains('btn-add-cart')) {
+            const btn = e.target;
+            addToCart(btn.dataset.id, btn.dataset.name, parseFloat(btn.dataset.price));
+        }
+    });
+
+    function addToCart(id, name, price) {
+        // التأكد من وجود البيانات
+        if (!id) {
+            alert('خطأ: معرف المنتج مفقود');
+            return;
+        }
+        
+        const finalName = name && name.trim() ? name : 'منتج';
+        const finalPrice = price && price > 0 ? price : 0;
+        
+        const existing = cart.find(item => item.id === id);
+        if (existing) {
+            existing.quantity += 1;
+        } else {
+            cart.push({ id, name: finalName, price: finalPrice, quantity: 1 });
+        }
+        localStorage.setItem('cart', JSON.stringify(cart));
+        updateCartDisplay();
+        alert(`${finalName} تم إضافته إلى السلة!`);
+    }
+
+    function updateCartDisplay() {
+        const count = cart.reduce((sum, item) => sum + item.quantity, 0);
+        document.getElementById('cart-count').textContent = count;
+    }
+
+    // عرض السلة
+    function showCart() {
+        const cartItemsDiv = document.getElementById('cart-items');
+        cartItemsDiv.innerHTML = '';
+        let total = 0;
+        cart.forEach((item, index) => {
+            const itemTotal = item.price * item.quantity;
+            total += itemTotal;
+            cartItemsDiv.innerHTML += `
+                <div style="display: flex; justify-content: space-between; align-items: center; padding: 10px; border-bottom: 1px solid #eee;">
+                    <div>
+                        <strong>${item.name}</strong><br>
+                        ${item.price} ج.م × ${item.quantity} = ${itemTotal} ج.م
+                    </div>
+                    <div>
+                        <button onclick="changeQuantity(${index}, -1)" style="background: #f39c12; color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer;">-</button>
+                        <span style="margin: 0 10px;">${item.quantity}</span>
+                        <button onclick="changeQuantity(${index}, 1)" style="background: #27ae60; color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer;">+</button>
+                        <button onclick="removeFromCart(${index})" style="background: #e74c3c; color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; margin-left: 10px;">حذف</button>
+                    </div>
+                </div>
+            `;
+        });
+        document.getElementById('cart-total').textContent = total;
+        appliedCoupon = { discount: 0, code: null };
+        document.getElementById('coupon-result').innerHTML = '';
+        document.getElementById('cartModal').style.display = 'flex';
+    }
+
+    // تطبيق الكوبون
+    document.addEventListener('click', async function(e) {
+        if (e.target === document.querySelector('[onclick="showCart()"]') || e.target.parentElement === document.querySelector('[onclick="showCart()"]')) return;
+        
+        if (e.target.textContent === 'متابعة الدفع' && e.target.className.includes('btn-submit')) {
+            const couponCode = document.getElementById('coupon-code').value;
+            if (!couponCode) return;
+
+            let cartTotal = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
+            try {
+                const res = await fetch('http://localhost:5000/api/coupons/validate', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ code: couponCode, amount: cartTotal })
+                });
+                const data = await res.json();
+                if (res.ok) {
+                    appliedCoupon = { discount: data.discount, code: couponCode };
+                    document.getElementById('coupon-result').innerHTML = `<p style="color: #27ae60; font-weight: bold;">✓ تم تطبيق الخصم: ${data.discount.toFixed(2)} ج.م</p>`;
+                    setTimeout(() => checkout(), 500);
+                } else {
+                    document.getElementById('coupon-result').innerHTML = `<p style="color: #e74c3c; font-weight: bold;">✗ ${data.message}</p>`;
+                }
+            } catch (err) {
+                alert('خطأ: ' + err.message);
+            }
+        }
+    });
+
+    function changeQuantity(index, delta) {
+        cart[index].quantity += delta;
+        if (cart[index].quantity <= 0) {
+            cart.splice(index, 1);
+        }
+        localStorage.setItem('cart', JSON.stringify(cart));
+        updateCartDisplay();
+        showCart();
+    }
+
+    function removeFromCart(index) {
+        cart.splice(index, 1);
+        localStorage.setItem('cart', JSON.stringify(cart));
+        updateCartDisplay();
+        showCart();
+    }
+
+    // نموذج الدفع
+    function checkout() {
+        if (cart.length === 0) {
+            alert('السلة فارغة!');
+            return;
+        }
+        let total = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
+        total -= appliedCoupon.discount;
+        document.getElementById('checkout-total').textContent = total;
+        document.getElementById('checkoutModal').style.display = 'flex';
+        closeCartModal();
+    }
+
+    async function completeOrder() {
+        const name = document.getElementById('checkout-name').value;
+        const email = document.getElementById('checkout-email').value;
+        const phone = document.getElementById('checkout-phone').value;
+        const address = document.getElementById('checkout-address').value;
+        const city = document.getElementById('checkout-city').value;
+        const zip = document.getElementById('checkout-zip').value;
+
+        if (!name || !email || !phone || !address || !city || !zip) {
+            alert('الرجاء ملء جميع الحقول');
+            return;
+        }
+
+        let totalAmount = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
+        const shippingCost = document.getElementById('shipping-method').value === 'standard' ? 50 : 100;
+        const finalAmount = totalAmount - appliedCoupon.discount + shippingCost;
+
+        // تحويل بيانات السلة إلى الشكل المطلوب
+        const orderItems = cart.map(item => {
+            console.log('Cart item:', item); // للتتبع
+            const productName = (item.name && item.name.trim()) ? item.name : 'منتج';
+            const price = (item.price && item.price > 0) ? item.price : 0;
+            const quantity = (item.quantity && item.quantity > 0) ? item.quantity : 1;
+            return {
+                productId: item.id || '',
+                productName: productName,
+                price: price,
+                quantity: quantity,
+                total: price * quantity
+            };
+        });
+
+        try {
+            const res = await fetch('http://localhost:5000/api/orders', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    userId: currentUser.id || 'guest-' + Date.now(),
+                    userName: name,
+                    items: orderItems,
+                    totalAmount: totalAmount,
+                    discount: appliedCoupon.discount,
+                    finalAmount: finalAmount,
+                    shippingCost: shippingCost,
+                    shippingMethod: document.getElementById('shipping-method').value,
+                    paymentMethod: document.getElementById('payment-method').value,
+                    deliveryAddress: address,
+                    status: 'pending'
+                })
+            });
+            const order = await res.json();
+            alert(`✓ تم إنشاء الطلب برقم: ${order.orderId}\nسيتم التواصل معك قريباً لتأكيد الطلب`);
+            cart = [];
+            localStorage.setItem('cart', JSON.stringify(cart));
+            updateCartDisplay();
+            closeCheckoutModal();
+            showOrders();
+        } catch (err) {
+            alert('خطأ: ' + err.message);
+        }
+    }
+
+    // الملف الشخصي
+    function showProfile() {
+        const profile = JSON.parse(localStorage.getItem('userProfile')) || {};
+        document.getElementById('profile-name').value = profile.name || '';
+        document.getElementById('profile-email').value = profile.email || '';
+        document.getElementById('profile-phone').value = profile.phone || '';
+        document.getElementById('profile-address').value = profile.address || '';
+        document.getElementById('profile-city').value = profile.city || '';
+        document.getElementById('profile-zip').value = profile.zipCode || '';
+        document.getElementById('profileModal').style.display = 'flex';
+    }
+
+    function saveProfile() {
+        const profile = {
+            name: document.getElementById('profile-name').value,
+            email: document.getElementById('profile-email').value,
+            phone: document.getElementById('profile-phone').value,
+            address: document.getElementById('profile-address').value,
+            city: document.getElementById('profile-city').value,
+            zipCode: document.getElementById('profile-zip').value
+        };
+        localStorage.setItem('userProfile', JSON.stringify(profile));
+        alert('تم حفظ البيانات الشخصية');
+        closeProfileModal();
+    }
+
+    // الطلبات
+    async function showOrders() {
+        try {
+            const res = await fetch(`http://localhost:5000/api/orders/user/${currentUser.id || 'guest'}`);
+            const orders = await res.json();
+            const ordersList = document.getElementById('orders-list');
+            ordersList.innerHTML = orders.length ? orders.map(o => {
+                const statusClass = 'status-' + (o.status || 'pending');
+                return `
+                    <div class="order-item">
+                        <strong>الطلب رقم: ${o.orderId}</strong> - <span class="status-badge ${statusClass}">${o.status}</span><br>
+                        <small>التاريخ: ${new Date(o.createdAt).toLocaleDateString('ar-EG')}</small><br>
+                        <div style="margin-top: 8px; color: #555;">
+                            <strong>المنتجات:</strong> ${o.items.map(i => {
+                                const pName = (i.productName && i.productName.trim()) ? i.productName : (i.name && i.name.trim()) ? i.name : 'منتج';
+                                return `${pName} x${i.quantity || 1}`;
+                            }).join(', ')}<br>
+                            <strong>الإجمالي: ${o.finalAmount} ج.م</strong>
+                        </div>
+                    </div>
+                `;
+            }).join('') : '<p style="color: #95a5a6;">لم تقم بأي طلبات حتى الآن</p>';
+            document.getElementById('ordersModal').style.display = 'flex';
+        } catch (err) {
+            alert('خطأ: ' + err.message);
+        }
+    }
+
+    // إغلاق النماذج
+    function closeCartModal() {
+        document.getElementById('cartModal').style.display = 'none';
+    }
+
+    function closeCheckoutModal() {
+        document.getElementById('checkoutModal').style.display = 'none';
+    }
+
+    function closeDetailsModal() {
+        document.getElementById('detailsModal').style.display = 'none';
+    }
+
+    function closeProfileModal() {
+        document.getElementById('profileModal').style.display = 'none';
+    }
+
+    function closeOrdersModal() {
+        document.getElementById('ordersModal').style.display = 'none';
+    }
+
+    // البحث
+    document.getElementById('search-input').addEventListener('input', function() {
+        const query = this.value.toLowerCase();
+        const filtered = allProducts.filter(p => p.name.toLowerCase().includes(query) || p.category.toLowerCase().includes(query));
+        renderProducts(filtered);
+    });
+
+    function logout() {
+        localStorage.removeItem('cart');
+        localStorage.removeItem('currentUser');
+        window.location.href = 'index.html';
+    }
+
+    window.addEventListener('DOMContentLoaded', function() {
+        fetchProducts();
+        fetchCategories();
+        updateCartDisplay();
+        
+        // تحديث الفئات كل 3 ثواني للتأكد من ظهور الفئات الجديدة من الإدارة فوراً
+        setInterval(async () => {
+            try {
+                const res = await fetch('http://localhost:5000/api/categories');
+                const categories = await res.json();
+                // تحديث بغض النظر عن عدد الفئات
+                renderCategories(categories);
+            } catch (err) {
+                console.error('Error refreshing categories:', err);
+            }
+        }, 3000); // تحديث كل 3 ثواني للاستجابة السريعة
+    });
+</script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
